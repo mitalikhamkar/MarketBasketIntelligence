@@ -90,4 +90,10 @@ def association_rules(result, confidence_percent):
                     "confidence": 100 * count / frequent[left],
                     "lift": count * total / (frequent[left] * frequent[right]),
                     "kind": "positive" if sign > 0 else "negative" if sign < 0 else "independent"})
+    for r in rules:
+        # Redundant: a rule with a shorter If, same Then, is at least as confident.
+        redundant = any(o["right"] == r["right"] and set(o["left"]) < set(r["left"])
+                        and o["confidence"] >= r["confidence"] for o in rules)
+        r["quality"] = ("Redundant" if redundant else
+                        "Strong" if r["lift"] >= 1.2 and r["confidence"] >= 70 else "Weak")
     return sorted(rules, key=lambda r: (-r["lift"], -r["confidence"], r["left"], r["right"]))

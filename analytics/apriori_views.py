@@ -32,6 +32,9 @@ def association(request):
                 context["error"] = str(error)
             else:
                 rules = association_rules(result, confidence)
+                request.session[f"tx_{dataset.pk}"] = {
+                    "support": str(support), "compare": str(compare),
+                    "confidence": str(confidence)}
                 context.update(result=result, rules=rules[:200], rule_count=len(rules),
                                runs=[result, other])
     return render(request, "analytics/association.html", context)

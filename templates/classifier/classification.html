@@ -27,7 +27,7 @@
 </section>
 <section class="panel data-panel">
     <h2>3. Settings and new customer</h2>
-    <form method="get"><input type="hidden" name="dataset" value="{{ dataset.pk }}">
+    <form method="get" id="classify-form"><input type="hidden" name="dataset" value="{{ dataset.pk }}">
         <p><label>Minimum rule support % <input type="number" name="support" value="{{ support }}" step="any" required></label> Records with the attributes and the class, out of all training records.</p>
         <p><label>Minimum confidence % <input type="number" name="confidence" value="{{ confidence }}" step="any" required></label> Of records with the attributes, the share in that class.</p>
         <p>Optional customer to predict:</p>
@@ -35,7 +35,7 @@
         <button class="button button-primary" name="run" value="1">Generate rules and classify</button>
     </form>
 </section>
-{% if ran %}
+<div id="results">{% if ran %}
 {% if prediction %}<section class="panel data-panel">
     <h2>Prediction: {{ prediction }}</h2>
     {% if matches %}<p>The first rule below decides.{% if conflict %} Rules for both classes matched.{% endif %} This is not a certainty.</p>
@@ -61,5 +61,6 @@
     <ul>{% for c, missing in level.pruned %}<li>{{ c|join:" AND " }}: pruned, infrequent subset {{ missing.0|join:" AND " }}</li>{% endfor %}
     {% for r in level.rows %}<li>{{ r.items|join:" AND " }}: {{ r.count }} ({% if r.frequent %}passed{% else %}eliminated{% endif %})</li>{% endfor %}</ul></details>{% endfor %}
 </section>
-{% endif %}{% endif %}
+{% endif %}</div>{% endif %}
+<script src="{% static 'js/data_tools.js' %}"></script>
 {% endblock %}

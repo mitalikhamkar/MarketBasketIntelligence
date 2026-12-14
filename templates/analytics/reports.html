@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/datasets.css' %}">{% endblock %}
+{% block content %}
+<section class="page-intro"><h1>Reports<span class="title-period">.</span></h1>
+<p>Reports use the settings of your latest run on each dataset.</p></section>
+{% for kind, title, rows in groups %}
+<section class="panel data-panel"><h2>{{ title }} Reports</h2>
+<table><tr><th>Dataset</th><th>Downloads</th></tr>
+{% for d, settings in rows %}<tr><td>#{{ d.pk }} {{ d.filename }}</td><td>
+{% if settings %}Support {{ settings.support }}%, confidence {{ settings.confidence }}%:
+<a href="{% url 'analytics:download' kind d.pk 'pdf' %}">PDF</a> ·
+<a href="{% url 'analytics:download' kind d.pk 'rules' %}">Rules CSV</a> ·
+<a href="{% url 'analytics:download' kind d.pk 'trace' %}">Trace CSV</a> ·
+{% if kind == "basket" %}<a href="{% url 'analytics:download' kind d.pk 'itemsets' %}">Itemsets CSV</a>{% else %}<a href="{% url 'analytics:download' kind d.pk 'evaluation' %}">Evaluation CSV</a>{% endif %}
+{% elif kind == "basket" %}Not analysed yet. <a href="{% url 'analytics:index' %}?dataset={{ d.pk }}">Run Apriori first</a>
+{% else %}Not analysed yet. <a href="{% url 'classifier:index' %}?dataset={{ d.pk }}">Generate rules first</a>{% endif %}
+</td></tr>{% empty %}<tr><td colspan="2">No dataset uploaded.</td></tr>{% endfor %}</table></section>
+{% endfor %}
+{% endblock %}

@@ -48,6 +48,7 @@ def classification(request):
         except ValueError as error:
             context["error"] = str(error)
         else:
+            request.session[f"car_{dataset.pk}"] = {"support": str(s), "confidence": str(c)}
             default = default_class(train)
             context.update(ran=True, rules=rules, trace=trace, removed=removed,
                            default=default, train_count=len(train), test_count=len(test),
