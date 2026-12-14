@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/datasets.css' %}">{% endblock %}
+{% block content %}
+<section class="page-intro">
+    <div class="section-kicker"><span class="kicker-line"></span>WORKSPACE</div>
+    <h1>{{ page_title }}<span class="title-period">.</span></h1>
+    <p>Upload transaction data with the columns Transaction_ID and Product.</p>
+</section>
+{% for message in messages %}<div class="panel notice {{ message.tags }}">{{ message }}</div>{% endfor %}
+
+<section class="panel data-panel">
+    <h2>Upload CSV</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="file" name="file" accept=".csv" required>
+        <button class="button button-primary" type="submit">Upload and validate</button>
+    </form>
+    <p>Maximum 5 MB. Each upload is kept as a separate dataset.</p>
+</section>
+
+{% if dataset %}
+<section class="panel data-panel">
+    <h2>Uploaded datasets</h2>
+    <table><tr><th>Dataset</th><th>Uploaded</th><th>Transactions</th><th>Products</th><th>Status</th><th>Actions</th></tr>
+    {% for d in summaries %}<tr><td>#{{ d.pk }} {{ d.filename }}{% if d.pk == dataset.pk %} (selected){% endif %}</td><td>{{ d.uploaded_at|date:"d M Y, H:i" }}</td><td>{{ d.transactions }}</td><td>{{ d.products }}</td>
+    <td>{% if d.warnings %}Valid with warnings{% else %}Valid{% endif %}</td>
+    <td><a href="?dataset={{ d.pk }}">Select</a> · <a href="{% url 'datasets:preprocessing' %}?dataset={{ d.pk }}">Preprocess</a> · <a href="{% url 'analytics:index' %}?dataset={{ d.pk }}">Analyse</a>
+    <form method="post" action="{% url 'datasets:delete' d.pk %}" onsubmit="return confirm('Delete this dataset?')">{% csrf_token %}<button type="submit">Delete</button></form></td></tr>{% endfor %}</table>
+</section>
+<section class="panel data-panel">
+    <h2>{{ dataset.filename }}</h2>
+    <p>Status: {% if dataset.warnings %}Valid with warnings{% else %}Valid{% endif %}</p>
+    <div class="data-stats">
+        <p><strong>{{ dataset.total_rows }}</strong>Total data rows</p>
+        <p><strong>{{ items|length }}</strong>Valid rows kept</p>
+        <p><strong>{{ baskets|length }}</strong>Unique transactions</p>
+        <p><strong>{{ product_count }}</strong>Unique products</p>
+    </div>
+    {% if dataset.warnings %}<ul>{% for warning in dataset.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>{% endif %}
+    <a class="button button-primary" href="{% url 'datasets:preprocessing' %}">View baskets</a>
+</section>
+<section class="panel data-panel">
+    <h2>Sample records (first {{ sample|length }}, after cleaning)</h2>
+    <table><tr><th>Transaction_ID</th><th>Product</th></tr>
+    {% for tid, product in sample %}<tr><td>{{ tid }}</td><td>{{ product }}</td></tr>{% endfor %}</table>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,50 @@
+<header class="topbar">
+    <button class="icon-button mobile-menu-button" id="mobile-menu" type="button" aria-label="Open navigation" aria-expanded="false">
+        <svg class="icon"><use href="#icon-menu"></use></svg>
+    </button>
+    <div class="topbar-page">
+        <div class="eyebrow">MARKET BASKET INTELLIGENCE</div>
+        <div class="topbar-title">{{ page_title|default:"Dashboard" }}</div>
+    </div>
+    <div class="topbar-actions">
+        <div class="global-search">
+            <svg class="icon"><use href="#icon-search"></use></svg>
+            <input id="page-search" type="search" placeholder="Search pages..." autocomplete="off" aria-label="Search pages" aria-controls="page-search-results" aria-expanded="false">
+            <kbd>⌘ K</kbd>
+            <div class="search-results" id="page-search-results" role="listbox" aria-label="Page search results">
+                <span class="dropdown-caption">PAGES</span>
+                <a class="search-result" href="{% url 'dashboard' %}" data-search-item="dashboard overview home" role="option"><svg class="icon"><use href="#icon-grid"></use></svg>Dashboard</a>
+                <a class="search-result" href="{% url 'datasets:index' %}" data-search-item="datasets transaction data" role="option"><svg class="icon"><use href="#icon-database"></use></svg>Datasets</a>
+                <a class="search-result" href="{% url 'preprocessing' %}" data-search-item="preprocessing clean prepare" role="option"><svg class="icon"><use href="#icon-sliders"></use></svg>Data Preprocessing</a>
+                <a class="search-result" href="{% url 'rules' %}" data-search-item="association rules products" role="option"><svg class="icon"><use href="#icon-network"></use></svg>Association Rules</a>
+                <a class="search-result" href="{% url 'reports' %}" data-search-item="reports export analysis" role="option"><svg class="icon"><use href="#icon-file"></use></svg>Reports</a>
+                <a class="search-result" href="{% url 'settings' %}" data-search-item="settings preferences" role="option"><svg class="icon"><use href="#icon-settings"></use></svg>Settings</a>
+                <p class="search-empty" id="search-empty">No matching pages.</p>
+            </div>
+        </div>
+        <div class="popover-wrap">
+            <button class="icon-button notification-button" id="notification-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notification-popover">
+                <svg class="icon"><use href="#icon-bell"></use></svg>
+            </button>
+            <div class="popover notification-popover" id="notification-popover">
+                <div class="popover-heading"><strong>Notifications</strong><span class="live-pill">LIVE</span></div>
+                <div class="notification-empty"><span class="empty-icon"><svg class="icon"><use href="#icon-inbox"></use></svg></span><strong>You're all caught up</strong><span>New analysis activity will appear here.</span></div>
+            </div>
+        </div>
+        <div class="popover-wrap">
+            <button class="profile-button" id="profile-button" type="button" aria-expanded="false" aria-controls="profile-popover">
+                <span class="avatar">{% if request.user.is_authenticated %}{{ request.user.username|slice:":1"|upper }}{% else %}W{% endif %}</span>
+                <span class="profile-copy"><strong>{% if request.user.is_authenticated %}{{ request.user.get_short_name|default:request.user.username }}{% else %}Workspace{% endif %}</strong><small>{% if request.user.is_authenticated %}Analyst{% else %}Local environment{% endif %}</small></span>
+                <svg class="icon profile-chevron"><use href="#icon-chevron"></use></svg>
+            </button>
+            <div class="popover profile-popover" id="profile-popover">
+                <div class="profile-popover-heading">
+                    <span class="avatar avatar-large">{% if request.user.is_authenticated %}{{ request.user.username|slice:":1"|upper }}{% else %}W{% endif %}</span>
+                    <span><strong>{% if request.user.is_authenticated %}{{ request.user.get_short_name|default:request.user.username }}{% else %}Workspace{% endif %}</strong><small>Market Basket Intelligence</small></span>
+                </div>
+                <a href="{% url 'settings' %}"><svg class="icon"><use href="#icon-settings"></use></svg>Workspace settings</a>
+                <a href="/admin/"><svg class="icon"><use href="#icon-arrow"></use></svg>Django administration</a>
+            </div>
+        </div>
+    </div>
+</header>

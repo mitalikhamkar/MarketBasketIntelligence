@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/datasets.css' %}">{% endblock %}
+{% block content %}
+<section class="page-intro">
+    <div class="section-kicker"><span class="kicker-line"></span>ANALYSIS</div>
+    <h1>{{ page_title }}<span class="title-period">.</span></h1>
+    <p>Apriori frequent itemsets and association rules.</p>
+</section>
+{% if not dataset %}
+<section class="panel data-panel"><p>No dataset uploaded.</p>
+    <a class="button button-primary" href="{% url 'datasets:index' %}">Upload a dataset</a></section>
+{% else %}
+<section class="panel data-panel">
+    <h2>#{{ dataset.pk }} {{ dataset.filename }}</h2>
+    <p>{{ total }} transactions, {{ product_count }} products</p>
+    {% if total < 10 %}<p>Too few transactions for meaningful conclusions; results are for checking calculations only.</p>{% endif %}
+    <form method="get">
+        <p><label>Dataset <select name="dataset">{% for d in datasets %}<option value="{{ d.pk }}" {% if d.pk == dataset.pk %}selected{% endif %}>#{{ d.pk }} {{ d.filename }}</option>{% endfor %}</select></label></p>
+        <p><label>Minimum support % <input type="number" name="support" value="{{ support }}" min="0.01" max="100" step="any" required></label></p>
+        <p><label>Compare with support % <input type="number" name="compare" value="{{ compare }}" min="0.01" max="100" step="any" required></label></p>
+        <p><label>Minimum confidence % <input type="number" name="confidence" value="{{ confidence }}" min="0.01" max="100" step="any" required></label></p>
+        <button class="button button-primary" name="run" value="1">Run Apriori</button>
+    </form>
+    {% if error %}<p class="panel notice error">{{ error }}</p>{% endif %}
+</section>
+{% if result %}
+<section class="panel data-panel">
+    <p><a href="#frequent">Frequent itemsets</a> · <a href="#trace">Trace</a> · <a href="#rules">Rules</a> · <a href="#compare">Comparison</a></p>
+</section>
+<section class="panel data-panel" id="frequent">
+    <h2>Frequent itemsets (support {{ result.support }}% = at least {{ result.min_count }} of {{ result.total }})</h2>
+    {% if not result.frequent %}<p>No frequent itemsets. Lower the minimum support.</p>{% else %}
+    <table><tr><th>Level</th><th>Itemset</th><th>Count</th><th>Support</th></tr>
+    {% for level in result.levels %}{% for r in level.rows %}{% if r.frequent %}<tr><td>{{ level.size }}</td><td>{{ r.items|join:", " }}</td><td>{{ r.count }}</td><td>{{ r.percent|floatformat:2 }}%</td></tr>{% endif %}{% endfor %}{% endfor %}</table>{% endif %}
+</section>
+<section class="panel data-panel" id="trace">
+    <h2>Candidate generation and pruning trace</h2>
+    <p><b>Pruned</b> means a subset is infrequent, so support is never counted. <b>Eliminated</b> means it was counted and fell below the minimum.</p>
+    {% for level in result.levels %}
+    <details {% if level.pruned %}open{% endif %}>
+        <summary>Level {{ level.size }}: {{ level.generated }} generated, {{ level.pruned|length }} pruned, {{ level.eliminated }} eliminated, {{ level.frequent }} frequent</summary>
+        <table><tr><th>Candidate</th><th>Count</th><th>Support</th><th>Outcome</th></tr>
+        {% for c, missing in level.pruned %}<tr><td>{{ c|join:", " }}</td><td>not counted</td><td>-</td><td>Pruned: infrequent subset {% for s in missing %}{ {{ s|join:", " }} } {% endfor %}</td></tr>{% endfor %}
+        {% for r in level.rows %}<tr><td>{{ r.items|join:", " }}</td><td>{{ r.count }}</td><td>{{ r.percent|floatformat:2 }}%</td><td>{% if r.frequent %}Frequent{% else %}Eliminated: low support{% endif %}</td></tr>{% endfor %}</table>
+    </details>
+    {% endfor %}
+    <p>The search stops when no new candidate can be generated or none is frequent.</p>
+</section>
+<section class="panel data-panel" id="rules">
+    <h2>Association rules: {{ rule_count }} at confidence ≥ {{ confidence }}%</h2>
+    <p>Lift above 1: positive association. Equal to 1: independent. Below 1: negative. Association does not prove causation. Positive rules are candidates to try for bundles, recommendations, shelf placement or promotions.</p>
+    {% if rule_count > 200 %}<p>Showing the first 200, highest lift first.</p>{% endif %}
+    {% if not rules %}<p>No rules meet these thresholds. Try lower support or confidence.</p>{% else %}
+    <table><tr><th>If</th><th>Then</th><th>Count</th><th>Support</th><th>Confidence</th><th>Lift</th><th>Interpretation</th></tr>
+    {% for r in rules %}<tr><td>{{ r.left|join:", " }}</td><td>{{ r.right|join:", " }}</td><td>{{ r.count }}</td><td>{{ r.support|floatformat:2 }}%</td><td>{{ r.confidence|floatformat:2 }}%</td><td>{{ r.lift|floatformat:3 }}</td>
+    <td>{{ r.confidence|floatformat:1 }}% of baskets with {{ r.left|join:" and " }} also had {{ r.right|join:" and " }} ({{ r.kind }}).</td></tr>{% endfor %}</table>{% endif %}
+</section>
+<section class="panel data-panel" id="compare">
+    <h2>Support threshold comparison</h2>
+    <p>Same dataset. A higher support usually leaves fewer frequent itemsets; a lower one lets more qualify.</p>
+    <table><tr><th>Support</th><th>Min count</th><th>Generated</th><th>Pruned</th><th>Eliminated</th><th>Frequent</th></tr>
+    {% for run in runs %}<tr><td>{{ run.support }}%</td><td>{{ run.min_count }}</td><td>{{ run.generated }}</td><td>{{ run.pruned }}</td><td>{{ run.eliminated }}</td><td>{{ run.frequent|length }}</td></tr>{% endfor %}</table>
+    {% for run in runs %}<h2>Itemsets at {{ run.support }}%</h2>
+    {% for level in run.levels %}<p><b>Level {{ level.size }} ({{ level.frequent }}):</b> {% for r in level.rows %}{% if r.frequent %}{ {{ r.items|join:", " }} } {% endif %}{% endfor %}</p>{% endfor %}{% endfor %}
+</section>
+{% endif %}{% endif %}
+{% endblock %}

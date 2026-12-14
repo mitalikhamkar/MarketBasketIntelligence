@@ -1,0 +1,11 @@
+.data-panel { margin-top: 20px; padding: 24px; overflow-x: auto; }
+.data-panel h2 { margin: 0 0 12px; font-size: 16px; }
+.data-panel p, .data-panel li { color: var(--muted); font-size: 13px; line-height: 1.7; }
+.data-panel table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-panel th, .data-panel td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+.data-panel th { color: var(--gold); }
+.data-panel input[type=file] { margin: 0 12px 12px 0; color: var(--muted); }
+.data-stats { display: flex; flex-wrap: wrap; gap: 28px; }
+.data-stats strong { display: block; color: var(--text); font-size: 24px; }
+.notice { margin-top: 16px; padding: 14px 18px; }
+.notice.error { border-color: #e5737f; }

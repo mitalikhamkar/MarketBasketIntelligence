@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-intro">
+    <div class="section-kicker"><span class="kicker-line"></span>WORKSPACE</div>
+    <h1>{{ page_title }}<span class="title-period">.</span></h1>
+    <p>{{ section_description }}</p>
+</section>
+<section class="section-empty panel">
+    <span class="section-empty-symbol"><svg class="icon"><use href="#icon-spark"></use></svg></span>
+    <span class="empty-eyebrow">READY WHEN YOU ARE</span>
+    <h2>{{ section_detail }}</h2>
+    <p>This workspace currently has no market basket analysis records. No sample results are shown.</p>
+    <div class="section-empty-actions">
+        {% if action_url %}
+            <a class="button button-primary" href="{{ action_url }}">{{ action_label }}<svg class="icon button-arrow"><use href="#icon-arrow"></use></svg></a>
+        {% else %}
+            <a class="button button-primary" href="{% url 'datasets:index' %}">Explore datasets<svg class="icon button-arrow"><use href="#icon-arrow"></use></svg></a>
+        {% endif %}
+        <a class="button button-secondary" href="{% url 'dashboard' %}">Back to dashboard</a>
+    </div>
+</section>
+{% endblock %}

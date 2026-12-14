@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/datasets.css' %}">{% endblock %}
+{% block content %}
+<section class="page-intro">
+    <h1>{{ page_title }}<span class="title-period">.</span></h1>
+    <p>Predict PromotionResponse (Yes or No) from customer attributes.</p>
+</section>
+{% if error %}<div class="panel notice error">{{ error }}</div>{% endif %}
+<section class="panel data-panel">
+    <h2>1. Upload customer CSV</h2>
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}
+        <input type="file" name="file" accept=".csv" required><button class="button button-primary">Upload</button>
+    </form>
+    <p>Needs a PromotionResponse column and categorical attributes.</p>
+    {% if datasets %}<table><tr><th>Dataset</th><th>Records</th><th></th></tr>
+    {% for d in datasets %}<tr><td><a href="?dataset={{ d.pk }}">#{{ d.pk }} {{ d.filename }}</a>{% if d.pk == dataset.pk %} (selected){% endif %}</td><td>{{ d.records|length }}</td>
+    <td><form method="post" onsubmit="return confirm('Delete this dataset?')">{% csrf_token %}<button name="delete" value="{{ d.pk }}">Delete</button></form></td></tr>{% endfor %}</table>{% endif %}
+</section>
+{% if dataset %}
+<section class="panel data-panel">
+    <h2>2. Preprocessing: {{ dataset.filename }}</h2>
+    <p>{{ total }} records: {{ yes }} Yes, {{ no }} No. Each attribute value becomes an item such as Name=Value. The class is kept separate.</p>
+    <ul>{% for w in dataset.warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+    <table><tr><th>Items (first {{ preview|length }})</th><th>Class</th></tr>
+    {% for text, label in preview %}<tr><td>{{ text }}</td><td>{{ label }}</td></tr>{% endfor %}</table>
+</section>
+<section class="panel data-panel">
+    <h2>3. Settings and new customer</h2>
+    <form method="get"><input type="hidden" name="dataset" value="{{ dataset.pk }}">
+        <p><label>Minimum rule support % <input type="number" name="support" value="{{ support }}" step="any" required></label> Records with the attributes and the class, out of all training records.</p>
+        <p><label>Minimum confidence % <input type="number" name="confidence" value="{{ confidence }}" step="any" required></label> Of records with the attributes, the share in that class.</p>
+        <p>Optional customer to predict:</p>
+        {% for f in fields %}<p><label>{{ f.label }} <select name="{{ f.name }}"><option value="">(not given)</option>{% for o in f.options %}<option {% if o == f.chosen %}selected{% endif %}>{{ o }}</option>{% endfor %}</select></label></p>{% endfor %}
+        <button class="button button-primary" name="run" value="1">Generate rules and classify</button>
+    </form>
+</section>
+{% if ran %}
+{% if prediction %}<section class="panel data-panel">
+    <h2>Prediction: {{ prediction }}</h2>
+    {% if matches %}<p>The first rule below decides.{% if conflict %} Rules for both classes matched.{% endif %} This is not a certainty.</p>
+    <ul>{% for r in matches %}<li>{{ r.items|join:" AND " }} → {{ r.label }} ({{ r.confidence|floatformat:1 }}% confidence)</li>{% endfor %}</ul>
+    {% else %}<p>No rule matched, so the default class (training majority) was used.</p>{% endif %}
+</section>{% endif %}
+<section class="panel data-panel">
+    <h2>4. Evaluation</h2>
+    {% if scores %}<p>Rules learnt from {{ train_count }} records, tested on {{ test_count }} unseen records (seed 42). Positive class: Yes. Unmatched test records: {{ scores.unmatched }}.</p>
+    <table><tr><th></th><th>Predicted Yes</th><th>Predicted No</th></tr><tr><th>Actual Yes</th><td>{{ scores.tp }}</td><td>{{ scores.fn }}</td></tr><tr><th>Actual No</th><td>{{ scores.fp }}</td><td>{{ scores.tn }}</td></tr></table>
+    <p>Accuracy {{ scores.accuracy|floatformat:2 }}% (all correct) · Precision {{ scores.precision|floatformat:2 }}% (predicted Yes that were right) · Recall {{ scores.recall|floatformat:2 }}% (actual Yes found) · F1 {{ scores.f1|floatformat:2 }}% (balance of the two)</p>
+    {% else %}<p>Too few records: each class needs at least 4 for a test split. No scores are shown.</p>{% endif %}
+</section>
+<section class="panel data-panel">
+    <h2>5. Class Association Rules ({{ rules|length }})</h2>
+    <p>Ranked by confidence, support, shorter rule, then name. {{ removed }} rule(s) removed because a more general, higher-ranked rule gives the same class. Default class: {{ default }}.</p>
+    <table><tr><th>Rank</th><th>If</th><th>Then</th><th>Count</th><th>Support</th><th>Confidence</th></tr>
+    {% for r in rules %}<tr><td>{{ forloop.counter }}</td><td>{{ r.items|join:" AND " }}</td><td>PromotionResponse={{ r.label }}</td><td>{{ r.hits }} of {{ r.covered }}</td><td>{{ r.support|floatformat:2 }}%</td><td>{{ r.confidence|floatformat:2 }}%</td></tr>{% empty %}<tr><td colspan="6">No rules. Lower the thresholds.</td></tr>{% endfor %}</table>
+</section>
+<section class="panel data-panel">
+    <h2>6. Candidate trace (at least {{ trace.min_count }} records)</h2>
+    {% for level in trace.levels %}<details><summary>Level {{ level.size }}: {{ level.generated }} created, {{ level.pruned|length }} pruned without counting, {{ level.eliminated }} below support, {{ level.frequent }} passed</summary>
+    <ul>{% for c, missing in level.pruned %}<li>{{ c|join:" AND " }}: pruned, infrequent subset {{ missing.0|join:" AND " }}</li>{% endfor %}
+    {% for r in level.rows %}<li>{{ r.items|join:" AND " }}: {{ r.count }} ({% if r.frequent %}passed{% else %}eliminated{% endif %})</li>{% endfor %}</ul></details>{% endfor %}
+</section>
+{% endif %}{% endif %}
+{% endblock %}
