@@ -6,12 +6,13 @@ from xml.sax.saxutils import escape
 
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render
+from django.utils.text import slugify
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import LongTable, Paragraph, SimpleDocTemplate, TableStyle
 
-from classifier.car import default_class, evaluate, mine, split
+from classifier.car import default_class, evaluate, items, mine, predict, split
 from classifier.models import CustomerDataset
 from datasets.models import Dataset
 from datasets.services import build_baskets
@@ -67,6 +68,17 @@ def basket_sections(dataset, settings):
                    [(x["support"], lv["size"], lv["generated"], len(lv["pruned"]),
                      lv["eliminated"], lv["frequent"]) for x in runs for lv in x["levels"]]),
         "trace": ("Candidate trace", ["Support", "Level", "Candidate", "Count", "Outcome"], trace),
+        "meaning": ("Important rules and how to read them", ["Topic", "Meaning"], [
+            (f"{join(r['left'])} -> {join(r['right'])} ({r['quality']})",
+             f"{pc(r['confidence'])} of baskets with {join(r['left'])} also had {join(r['right'])}. "
+             f"Both appear in {pc(r['support'])} of all baskets. Lift {r['lift']:.3f}.")
+            for r in [r for r in rules if r["quality"] != "Redundant"][:5]] + [
+            ("Support", "How often an itemset appears in all transactions"),
+            ("Confidence", "How often the consequent occurs when the antecedent occurs"),
+            ("Lift", "Confidence compared with the consequent's overall frequency"),
+            ("Label order", "1 Redundant: a simpler rule with the same consequent has at least "
+                            "equal confidence. 2 Strong: confidence >= 70% and lift >= 1.2. "
+                            "3 Weak: all others.")]),
         "findings": ("Findings and limitations", ["Topic", "Detail"], findings)}
 
 
@@ -97,6 +109,18 @@ def customer_sections(dataset, settings):
     candidates += [(lv["size"], join(r["items"]), r["count"],
                     "Passed" if r["frequent"] else "Below support")
                    for lv in trace["levels"] for r in lv["rows"]]
+    yes = sum(label == "Yes" for _, label in dataset.records)
+    total = len(dataset.records)
+    summary += [("Class Yes", f"{yes} ({pc(100 * yes / total)})"),
+                ("Class No", f"{total - yes} ({pc(100 - 100 * yes / total)})"),
+                ("Identifier columns", "Never used for prediction; any ignored ones are listed "
+                                       "under Preprocessing")]
+    examples = []
+    for values, actual in test[:5]:
+        guess, matches = predict(rules, default, values)
+        reason = (join(matches[0]["items"]) + f" -> {matches[0]['label']} "
+                  f"({pc(matches[0]['confidence'])})") if matches else "No match: default class"
+        examples.append((join(items(values)), guess, actual, reason))
     return {
         "summary": ("Summary and strategy", ["Item", "Value"], summary),
         "evaluation": ("Evaluation (positive class: Yes)", ["Measure", "Value"], scores),
@@ -104,9 +128,16 @@ def customer_sections(dataset, settings):
                   ["Rank", "Antecedent", "Consequent", "Count", "Support", "Confidence"],
                   [(n, join(r["items"]), r["label"], f'{r["hits"]} of {r["covered"]}',
                     pc(r["support"]), pc(r["confidence"])) for n, r in enumerate(rules, 1)]),
+        "levels": ("Candidate generation and pruning",
+                   ["Level", "Generated", "Pruned", "Below support", "Passed"],
+                   [(lv["size"], lv["generated"], len(lv["pruned"]), lv["eliminated"],
+                     lv["frequent"]) for lv in trace["levels"]]),
+        "examples": ("Prediction examples from the test records",
+                     ["Customer attributes", "Predicted", "Actual", "Matching rule"], examples),
         "trace": ("Candidate trace", ["Level", "Candidate", "Count", "Outcome"], candidates),
         "findings": ("Findings and limitations", ["Topic", "Detail"], [
-            ("Finding", f"{len(rules)} rules learnt from the training records"),
+            ("Conclusion", f"{len(rules)} rules learnt from {len(train)} training records. "
+             + (f"Test accuracy was {scores[5][1]}." if test else "Too few records to test.")),
             ("Limitation", "One train/test split. Predictions are not certain and rules do not "
                            "show causation.")])}
 
@@ -141,7 +172,7 @@ def download(request, kind, pk, part):
     sections = build(dataset, settings)
     if part != "pdf" and part not in sections:
         raise Http404
-    name = f"{kind}_{pk}_{part}"
+    name = f"{kind}_{pk}_{slugify(dataset.filename.rsplit('.', 1)[0])}_{'report' if part == 'pdf' else part}"
     if part == "pdf":
         buffer, styles = io.BytesIO(), getSampleStyleSheet()
         page = landscape(A4)

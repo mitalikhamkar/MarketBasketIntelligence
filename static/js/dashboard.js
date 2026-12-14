@@ -207,6 +207,14 @@
             if (emptyState) emptyState.hidden = hasData;
             const options = commonOptions();
             if (type !== "doughnut" && type !== "scatter") options.scales = commonScales();
+            if (type === "scatter") {
+                options.scales = commonScales();
+                options.scales.x.title = { display: true, text: "Support %" };
+                options.scales.y.title = { display: true, text: "Confidence %" };
+                options.plugins.tooltip.callbacks = {
+                    label: (c) => `${c.raw.rule}: support ${c.raw.x}%, confidence ${c.raw.y}%`,
+                };
+            }
             if (type === "doughnut") {
                 options.cutout = "72%";
                 options.plugins.legend = {

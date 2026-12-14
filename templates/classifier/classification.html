@@ -62,5 +62,5 @@
     {% for r in level.rows %}<li>{{ r.items|join:" AND " }}: {{ r.count }} ({% if r.frequent %}passed{% else %}eliminated{% endif %})</li>{% endfor %}</ul></details>{% endfor %}
 </section>
 {% endif %}</div>{% endif %}
-<script src="{% static 'js/data_tools.js' %}"></script>
+<script src="{% static 'js/data_tools.js' %}?v=2"></script>
 {% endblock %}

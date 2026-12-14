@@ -1,5 +1,3 @@
-from itertools import islice
-
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Count
@@ -64,17 +62,17 @@ def dataset_list(request):
     context["summaries"] = context["datasets"].annotate(
         transactions=Count("items__transaction_id", distinct=True),
         products=Count("items__product", distinct=True))
-    context["sample"] = context.get("items", [])[:10]
+    context["sample"] = context.get("items", [])
     return render(request, "datasets/index.html", context)
 
 
 def preprocessing(request):
     context = _context(request, "preprocessing", "Data Preprocessing")
     if context["dataset"]:
-        preview = dict(islice(context["baskets"].items(), 20))
-        table = one_hot(preview).iloc[:, :12]
+        preview = context["baskets"]
+        table = one_hot(preview)
         context.update(
-            preview=preview, item_rows=context["items"][:20],
+            preview=preview, item_rows=context["items"],
             columns=list(table.columns),
             matrix=[(tid, [int(v) for v in row]) for tid, row in zip(table.index, table.values)])
     return render(request, "datasets/preprocessing.html", context)

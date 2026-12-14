@@ -28,6 +28,11 @@
 <section class="panel data-panel">
     <p><a href="#frequent">Frequent itemsets</a> · <a href="#trace">Trace</a> · <a href="#rules">Rules</a> · <a href="#compare">Comparison</a></p>
 </section>
+<section class="panel data-panel">
+    <h2>How to read these results</h2>
+    <p><b>Support</b>: how often an itemset appears in all transactions. <b>Confidence</b>: how often the Then side occurs when the If side occurs. <b>Lift</b>: confidence compared with how common the Then side is overall. Association does not prove causation.</p>
+    <p>Labels are applied in this order: 1. <b>Redundant</b> if a simpler rule with the same Then side has at least equal confidence. 2. <b>Strong</b> if confidence is at least 70% and lift at least 1.2. 3. Otherwise <b>Weak</b>.</p>
+</section>
 <section class="panel data-panel" id="frequent">
     <h2>Frequent itemsets (support {{ result.support }}% = at least {{ result.min_count }} of {{ result.total }})</h2>
     {% if not result.frequent %}<p>No frequent itemsets. Lower the minimum support.</p>{% else %}
@@ -49,11 +54,11 @@
 </section>
 <section class="panel data-panel" id="rules">
     <h2>Association rules: {{ rule_count }} at confidence ≥ {{ confidence }}%</h2>
-    <p>Lift above 1: positive association. Equal to 1: independent. Below 1: negative. Association does not prove causation. Positive rules are candidates to try for bundles, recommendations, shelf placement or promotions.</p>
+    <p>Lift above 1: positive association. Equal to 1: independent. Below 1: negative. Quality: Redundant means a simpler rule with the same result is at least as confident; otherwise Strong means lift at least 1.2 and confidence at least 70%; all others are Weak. Association does not prove causation. Positive rules are candidates to try for bundles, recommendations, shelf placement or promotions.</p>
     {% if rule_count > 200 %}<p>Showing the first 200, highest lift first.</p>{% endif %}
     {% if not rules %}<p>No rules meet these thresholds. Try lower support or confidence.</p>{% else %}
-    <table><tr><th>If</th><th>Then</th><th>Count</th><th>Support</th><th>Confidence</th><th>Lift</th><th>Interpretation</th></tr>
-    {% for r in rules %}<tr><td>{{ r.left|join:", " }}</td><td>{{ r.right|join:", " }}</td><td>{{ r.count }}</td><td>{{ r.support|floatformat:2 }}%</td><td>{{ r.confidence|floatformat:2 }}%</td><td>{{ r.lift|floatformat:3 }}</td>
+    <table><tr><th>If</th><th>Then</th><th>Count</th><th>Support</th><th>Confidence</th><th>Lift</th><th>Quality</th><th>Interpretation</th></tr>
+    {% for r in rules %}<tr><td>{{ r.left|join:", " }}</td><td>{{ r.right|join:", " }}</td><td>{{ r.count }}</td><td>{{ r.support|floatformat:2 }}%</td><td>{{ r.confidence|floatformat:2 }}%</td><td>{{ r.lift|floatformat:3 }}</td><td>{{ r.quality }}</td>
     <td>{{ r.confidence|floatformat:1 }}% of baskets with {{ r.left|join:" and " }} also had {{ r.right|join:" and " }} ({{ r.kind }}).</td></tr>{% endfor %}</table>{% endif %}
 </section>
 <section class="panel data-panel" id="compare">

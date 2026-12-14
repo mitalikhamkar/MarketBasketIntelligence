@@ -8,53 +8,23 @@
     </div>
     <div class="welcome-actions">
         <a class="button button-secondary" href="{% url 'datasets:index' %}"><svg class="icon"><use href="#icon-database"></use></svg>Explore datasets</a>
-        <a class="button button-primary" href="{% url 'rules' %}"><svg class="icon"><use href="#icon-spark"></use></svg>Explore insights<svg class="icon button-arrow"><use href="#icon-arrow"></use></svg></a>
+        <a class="button button-primary" href="{% url 'analytics:index' %}"><svg class="icon"><use href="#icon-spark"></use></svg>Explore insights<svg class="icon button-arrow"><use href="#icon-arrow"></use></svg></a>
     </div>
 </section>
 
-<section class="workspace-notice" aria-label="Workspace status">
-    <span class="notice-symbol"><svg class="icon"><use href="#icon-spark"></use></svg></span>
-    <div class="notice-copy"><strong>Your workspace is ready for its first analysis</strong><span>Connect transaction data to reveal the relationships behind every basket.</span></div>
-    <a href="{% url 'datasets:index' %}" class="notice-link">View datasets <svg class="icon"><use href="#icon-chevron"></use></svg></a>
-</section>
-
-<section class="metrics-section" aria-labelledby="metrics-heading">
-    <div class="section-heading">
-        <div><h2 id="metrics-heading">Workspace overview</h2><p>Live metrics from your analysis data</p></div>
-        <span class="data-status"><span class="status-dot"></span>No analysis data yet</span>
-    </div>
-    <div class="metrics-grid">
-        <article class="metric-card metric-violet">
-            <div class="metric-top"><span class="metric-label">Total transactions</span><span class="metric-icon"><svg class="icon"><use href="#icon-basket"></use></svg></span></div>
-            <div class="metric-value" data-count="{{ stats.total_transactions }}">0</div>
-            <div class="metric-foot"><span class="metric-foot-icon"><svg class="icon"><use href="#icon-database"></use></svg></span><span>No transaction records available</span></div>
-            <span class="metric-orb" aria-hidden="true"></span>
-        </article>
-        <article class="metric-card metric-gold">
-            <div class="metric-top"><span class="metric-label">Frequent itemsets</span><span class="metric-icon"><svg class="icon"><use href="#icon-layers"></use></svg></span></div>
-            <div class="metric-value" data-count="{{ stats.frequent_itemsets }}">0</div>
-            <div class="metric-foot"><span class="metric-foot-icon"><svg class="icon"><use href="#icon-spark"></use></svg></span><span>Waiting for a mining run</span></div>
-            <span class="metric-orb" aria-hidden="true"></span>
-        </article>
-        <article class="metric-card metric-blue">
-            <div class="metric-top"><span class="metric-label">Association rules</span><span class="metric-icon"><svg class="icon"><use href="#icon-network"></use></svg></span></div>
-            <div class="metric-value" data-count="{{ stats.association_rules }}">0</div>
-            <div class="metric-foot"><span class="metric-foot-icon"><svg class="icon"><use href="#icon-trending"></use></svg></span><span>No rules have been generated</span></div>
-            <span class="metric-orb" aria-hidden="true"></span>
-        </article>
-        <article class="metric-card metric-neutral">
-            <div class="metric-top"><span class="metric-label">Average confidence</span><span class="metric-icon"><svg class="icon"><use href="#icon-chart"></use></svg></span></div>
-            <div class="metric-value metric-undefined">{{ stats.average_confidence|default:"—" }}</div>
-            <div class="metric-foot"><span class="metric-foot-icon"><svg class="icon"><use href="#icon-clock"></use></svg></span><span>Available after rule generation</span></div>
-            <span class="metric-orb" aria-hidden="true"></span>
-        </article>
-    </div>
-</section>
+<section class="metrics-section"><div class="section-heading"><div><h2>Workspace overview</h2><p>{% if dataset %}Selected dataset: {{ dataset.filename }}{% else %}No dataset uploaded yet{% endif %}</p></div><span class="data-status"><span class="status-dot"></span>{% if basket %}Average rule confidence: {{ basket.average|default:"—" }}{% else %}No analysis data yet{% endif %}</span></div><div class="metrics-grid">
+<article class="metric-card metric-violet"><div class="metric-top"><span class="metric-label">Total transactions</span></div><div class="metric-value">{{ transactions }}</div><div class="metric-foot"><span>{{ products }} unique products</span></div></article>
+<article class="metric-card metric-gold"><div class="metric-top"><span class="metric-label">Frequent itemsets</span></div><div class="metric-value">{% if basket %}{{ basket.itemsets }}{% else %}—{% endif %}</div><div class="metric-foot"><span>{% if basket %}{{ basket.filename }}{% else %}No analysis performed yet{% endif %}</span></div></article>
+<article class="metric-card metric-blue"><div class="metric-top"><span class="metric-label">Association rules</span></div><div class="metric-value">{% if basket %}{{ basket.rules }}{% else %}—{% endif %}</div><div class="metric-foot"><span>{% if basket %}Support {{ basket.support }}%, confidence {{ basket.confidence }}%{% else %}No analysis performed yet{% endif %}</span></div></article>
+<article class="metric-card metric-neutral"><div class="metric-top"><span class="metric-label">Classification accuracy</span></div><div class="metric-value">{% if car and car.accuracy is not None %}{{ car.accuracy }}%{% else %}—{% endif %}</div><div class="metric-foot"><span>{% if car %}{{ car.filename }}{% else %}No classification performed yet{% endif %}</span></div></article>
+<article class="metric-card metric-violet"><div class="metric-top"><span class="metric-label">Transaction datasets</span></div><div class="metric-value">{{ dataset_count }}</div><div class="metric-foot"><span>Uploaded</span></div></article>
+<article class="metric-card metric-gold"><div class="metric-top"><span class="metric-label">Classification datasets</span></div><div class="metric-value">{{ customer_count }}</div><div class="metric-foot"><span>{% if latest_customer %}Latest: {{ latest_customer.filename }}, {{ latest_customer.records|length }} records{% else %}None uploaded{% endif %}</span></div></article>
+</div><p><a class="button button-secondary" href="{% url 'datasets:index' %}">Upload Dataset</a> <a class="button button-secondary" href="{% url 'datasets:preprocessing' %}">Data Preprocessing</a> <a class="button button-secondary" href="{% url 'analytics:index' %}">Association Analysis</a> <a class="button button-secondary" href="{% url 'classifier:index' %}">Associative Classification</a> <a class="button button-secondary" href="{% url 'analytics:reports' %}">Reports</a> </p></section>
 
 <section class="visualizations-section" aria-labelledby="visualizations-heading">
     <div class="section-heading">
         <div><h2 id="visualizations-heading">Analysis visualizations</h2><p>Patterns and relationships across your transactions</p></div>
-        <a class="text-link" href="{% url 'reports' %}">View reports <svg class="icon"><use href="#icon-arrow"></use></svg></a>
+        <a class="text-link" href="{% url 'analytics:reports' %}">View reports <svg class="icon"><use href="#icon-arrow"></use></svg></a>
     </div>
     <div class="charts-grid">
         <article class="panel chart-panel chart-wide">
@@ -103,13 +73,9 @@
 <section class="activity-section" aria-labelledby="activity-heading">
     <div class="section-heading">
         <div><h2 id="activity-heading">Recent activity</h2><p>A running history of your workspace</p></div>
-        <a class="text-link" href="{% url 'reports' %}">All activity <svg class="icon"><use href="#icon-arrow"></use></svg></a>
+        <a class="text-link" href="{% url 'analytics:reports' %}">All activity <svg class="icon"><use href="#icon-arrow"></use></svg></a>
     </div>
-    <div class="panel activity-panel">
-        <span class="activity-empty-mark"><svg class="icon"><use href="#icon-clock"></use></svg></span>
-        <div><strong>Nothing to show just yet</strong><p>When you connect data and run an analysis, updates will appear here.</p></div>
-        <a class="button button-secondary button-small" href="{% url 'datasets:index' %}">Get started <svg class="icon"><use href="#icon-arrow"></use></svg></a>
-    </div>
+    <div class="panel activity-panel"><ul>{% for when, text in activity %}<li>{{ when|date:"d M Y, H:i" }}: {{ text }}</li>{% empty %}<li>No activity yet.</li>{% endfor %}</ul></div>
 </section>
 {{ chart_data|json_script:"dashboard-chart-data" }}
 {% endblock %}

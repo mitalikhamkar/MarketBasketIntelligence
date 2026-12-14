@@ -18,20 +18,21 @@
     <button class="button button-primary">Show</button></form>
 </section>
 <section class="panel data-panel">
-    <h2>Baskets (showing {{ preview|length }} of {{ baskets|length }})</h2>
-    <table><tr><th>Transaction</th><th>Basket</th></tr>
+    <h2>All baskets ({{ baskets|length }})</h2>
+    <table data-page="20"><tr><th>Transaction</th><th>Basket</th></tr>
     {% for tid, products in preview.items %}<tr><td>{{ tid }}</td><td>[{{ products|join:", " }}]</td></tr>{% endfor %}</table>
 </section>
 <section class="panel data-panel">
-    <h2>Transaction-item table (first {{ item_rows|length }} of {{ items|length }})</h2>
-    <table><tr><th>Transaction_ID</th><th>Product</th></tr>
+    <h2>Transaction-item table ({{ items|length }} rows)</h2>
+    <table data-page="20"><tr><th>Transaction_ID</th><th>Product</th></tr>
     {% for tid, product in item_rows %}<tr><td>{{ tid }}</td><td>{{ product }}</td></tr>{% endfor %}</table>
 </section>
 <section class="panel data-panel">
     <h2>One-hot matrix for Apriori (1 = bought)</h2>
-    <p>Preview: {{ matrix|length }} of {{ baskets|length }} transactions and {{ columns|length }} of {{ product_count }} products.</p>
-    <table><tr><th>Transaction</th>{% for column in columns %}<th>{{ column }}</th>{% endfor %}</tr>
+    <p>Complete matrix: {{ matrix|length }} transactions and {{ columns|length }} products. Scroll sideways for more products.</p>
+    <table data-page="20"><tr><th>Transaction</th>{% for column in columns %}<th>{{ column }}</th>{% endfor %}</tr>
     {% for tid, row in matrix %}<tr><td>{{ tid }}</td>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</table>
 </section>
 {% endif %}
+<script src="{% static 'js/data_tools.js' %}?v=3"></script>
 {% endblock %}

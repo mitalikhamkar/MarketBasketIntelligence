@@ -41,9 +41,10 @@
     <a class="button button-primary" href="{% url 'datasets:preprocessing' %}">View baskets</a>
 </section>
 <section class="panel data-panel">
-    <h2>Sample records (first {{ sample|length }}, after cleaning)</h2>
-    <table><tr><th>Transaction_ID</th><th>Product</th></tr>
+    <h2>All cleaned records ({{ sample|length }})</h2>
+    <table data-page="10"><tr><th>Transaction_ID</th><th>Product</th></tr>
     {% for tid, product in sample %}<tr><td>{{ tid }}</td><td>{{ product }}</td></tr>{% endfor %}</table>
 </section>
 {% endif %}
+<script src="{% static 'js/data_tools.js' %}?v=3"></script>
 {% endblock %}

@@ -1,4 +1,5 @@
 from django.shortcuts import render
+from django.utils import timezone
 
 from datasets.services import build_baskets
 from datasets.views import selected_dataset
@@ -35,6 +36,18 @@ def association(request):
                 request.session[f"tx_{dataset.pk}"] = {
                     "support": str(support), "compare": str(compare),
                     "confidence": str(confidence)}
+                average = None
+                if rules:
+                    average = round(sum(r["confidence"] for r in rules) / len(rules), 2)
+                request.session["last_basket"] = {
+                    "id": dataset.pk, "at": timezone.now().isoformat(),
+                    "support": str(support), "confidence": str(confidence),
+                    "itemsets": len(result["frequent"]),
+                    "average": average,
+                    "rules": len(rules),
+                    "top": [[", ".join(r["left"]) + " -> " + ", ".join(r["right"]),
+                             round(r["confidence"], 2), round(r["support"], 2)]
+                            for r in rules[:200]]}
                 context.update(result=result, rules=rules[:200], rule_count=len(rules),
                                runs=[result, other])
     return render(request, "analytics/association.html", context)

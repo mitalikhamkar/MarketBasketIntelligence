@@ -9,3 +9,4 @@
 .data-stats strong { display: block; color: var(--text); font-size: 24px; }
 .notice { margin-top: 16px; padding: 14px 18px; }
 .notice.error { border-color: #e5737f; }
+.data-panel button[hidden] { display: none; }

@@ -1,3 +1,4 @@
+from django.utils import timezone
 from django.shortcuts import get_object_or_404, redirect, render
 
 from analytics.apriori import parse_percent
@@ -53,6 +54,10 @@ def classification(request):
             context.update(ran=True, rules=rules, trace=trace, removed=removed,
                            default=default, train_count=len(train), test_count=len(test),
                            scores=evaluate(rules, default, test) if test else None)
+            score = context["scores"]
+            request.session["last_car"] = {
+                "id": dataset.pk, "at": timezone.now().isoformat(),
+                "accuracy": round(score["accuracy"], 2) if score else None}
             customer = {f["label"]: f["chosen"] for f in fields if f["chosen"]}
             if customer:
                 label, matches = predict(rules, default, customer)
