@@ -72,3 +72,5 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .data-panel form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 18px; }
 .data-panel form > p { margin: 0; }
 .data-panel .button, .data-panel form > button { padding: 11px 20px; font-size: 13px; font-weight: 600; border-radius: 10px; }
+
+.profile-note { margin: 10px 14px 12px; color: var(--text-secondary); font-size: 12.5px; line-height: 1.6; }

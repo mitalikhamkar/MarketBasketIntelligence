@@ -15,10 +15,10 @@
                 <span class="dropdown-caption">PAGES</span>
                 <a class="search-result" href="{% url 'dashboard' %}" data-search-item="dashboard overview home" role="option"><svg class="icon"><use href="#icon-grid"></use></svg>Dashboard</a>
                 <a class="search-result" href="{% url 'datasets:index' %}" data-search-item="datasets transaction data" role="option"><svg class="icon"><use href="#icon-database"></use></svg>Datasets</a>
-                <a class="search-result" href="{% url 'preprocessing' %}" data-search-item="preprocessing clean prepare" role="option"><svg class="icon"><use href="#icon-sliders"></use></svg>Data Preprocessing</a>
-                <a class="search-result" href="{% url 'rules' %}" data-search-item="association rules products" role="option"><svg class="icon"><use href="#icon-network"></use></svg>Association Rules</a>
-                <a class="search-result" href="{% url 'reports' %}" data-search-item="reports export analysis" role="option"><svg class="icon"><use href="#icon-file"></use></svg>Reports</a>
-                <a class="search-result" href="{% url 'settings' %}" data-search-item="settings preferences" role="option"><svg class="icon"><use href="#icon-settings"></use></svg>Settings</a>
+                <a class="search-result" href="{% url 'datasets:preprocessing' %}" data-search-item="preprocessing clean prepare" role="option"><svg class="icon"><use href="#icon-sliders"></use></svg>Data Preprocessing</a>
+                <a class="search-result" href="{% url 'analytics:index' %}" data-search-item="association analysis apriori rules products" role="option"><svg class="icon"><use href="#icon-network"></use></svg>Association Analysis</a>
+                <a class="search-result" href="{% url 'classifier:index' %}" data-search-item="classification customers predict" role="option"><svg class="icon"><use href="#icon-network"></use></svg>Classification</a>
+                <a class="search-result" href="{% url 'analytics:reports' %}" data-search-item="reports export analysis" role="option"><svg class="icon"><use href="#icon-file"></use></svg>Reports</a>
                 <p class="search-empty" id="search-empty">No matching pages.</p>
             </div>
         </div>
@@ -42,8 +42,7 @@
                     <span class="avatar avatar-large">{% if request.user.is_authenticated %}{{ request.user.username|slice:":1"|upper }}{% else %}W{% endif %}</span>
                     <span><strong>{% if request.user.is_authenticated %}{{ request.user.get_short_name|default:request.user.username }}{% else %}Workspace{% endif %}</strong><small>Market Basket Intelligence</small></span>
                 </div>
-                <a href="{% url 'settings' %}"><svg class="icon"><use href="#icon-settings"></use></svg>Workspace settings</a>
-                <a href="/admin/"><svg class="icon"><use href="#icon-arrow"></use></svg>Django administration</a>
+                <p class="profile-note">Temporary workspace. Your data is kept for 24 hours after your last visit.</p>
             </div>
         </div>
     </div>
