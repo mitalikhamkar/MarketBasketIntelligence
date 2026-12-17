@@ -1,0 +1,74 @@
+/* Cyberpunk Amber & Neon Persimmon: shared components. Loaded after dashboard.css. */
+body { background: radial-gradient(ellipse at 70% -10%, rgba(255, 87, 34, .10), transparent 36rem),
+       radial-gradient(ellipse at 0% 100%, rgba(245, 158, 11, .06), transparent 30rem), var(--bg-base); }
+a, button, input, select, summary, .panel, .metric-card { transition: all .25s cubic-bezier(0.16, 1, 0.3, 1); }
+
+.button-primary, button.button-primary {
+    background: linear-gradient(135deg, #FF5722, #FF7A59); color: #fff; border: 0;
+    box-shadow: 0 4px 14px rgba(255, 87, 34, .25); }
+.button-primary:hover { box-shadow: 0 6px 20px rgba(255, 87, 34, .4); transform: translateY(-1px); }
+.button-secondary { background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-primary); }
+.button-secondary:hover { background: var(--bg-surface-hover); border-color: var(--border-amber-glow);
+    color: var(--text-amber-glow); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.button { cursor: pointer; }
+
+.panel, .metric-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); }
+.panel:hover, .metric-card:hover { border-color: var(--border-glow); box-shadow: 0 8px 28px rgba(0, 0, 0, .35),
+    0 0 0 1px rgba(255, 87, 34, .06); }
+.metric-value { color: var(--text-amber-glow); }
+.title-period, .section-kicker { color: var(--brand-persimmon); }
+.kicker-line { background: var(--brand-persimmon); }
+
+.nav-link.is-active { background: rgba(255, 87, 34, .12); color: var(--text-primary);
+    box-shadow: inset 3px 0 0 var(--brand-persimmon); }
+.nav-link:hover { background: var(--bg-surface-hover); }
+
+/* forms */
+.data-panel input[type=text], .data-panel input[type=number], .data-panel select {
+    background: var(--bg-base); color: var(--text-primary); border: 1px solid var(--border-subtle);
+    border-radius: 8px; padding: 9px 12px; min-width: 120px; margin: 2px 6px 2px 0; }
+.data-panel input:focus, .data-panel select:focus { outline: 0; border-color: var(--brand-persimmon);
+    box-shadow: 0 0 0 3px rgba(255, 87, 34, .18); }
+.data-panel input[type=file]::file-selector-button { background: var(--bg-elevated); color: var(--text-primary);
+    border: 1px solid var(--border-subtle); border-radius: 8px; padding: 8px 14px; margin-right: 10px; cursor: pointer; }
+.data-panel label { color: var(--text-secondary); }
+
+/* tables */
+.data-panel { background: var(--bg-surface); }
+.data-panel th { color: var(--brand-amber); font-size: 12px; letter-spacing: .04em; text-transform: uppercase;
+    background: rgba(255, 255, 255, .015); }
+.data-panel td { border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); }
+.data-panel tr:hover td { background: var(--bg-surface-hover); }
+.data-panel a { color: var(--brand-coral); }
+.data-panel a:hover { color: var(--text-amber-glow); }
+.data-panel details { border: 1px solid var(--border-subtle); border-radius: 10px; padding: 10px 14px; margin: 8px 0;
+    background: var(--bg-base); }
+.data-panel summary { cursor: pointer; color: var(--text-amber-glow); font-weight: 600; }
+.data-panel details[open] { border-color: var(--border-amber-glow); }
+.data-panel b { color: var(--text-amber-glow); }
+
+/* notices and loading */
+.notice { border: 1px solid var(--border-amber-glow); background: rgba(245, 158, 11, .07); border-radius: 10px;
+    color: var(--text-primary); }
+.notice.error { border-color: var(--brand-persimmon); background: rgba(255, 87, 34, .1); }
+#results > .notice:not(.error) { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .55; } }
+::-webkit-scrollbar { height: 10px; width: 10px; }
+::-webkit-scrollbar-thumb { background: var(--bg-elevated); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: var(--brand-persimmon-hover); }
+::selection { background: rgba(255, 87, 34, .35); }
+
+@media (max-width: 720px) {
+    .data-panel { padding: 16px; }
+    .data-panel input, .data-panel select, .data-panel .button { width: 100%; margin: 4px 0; }
+    .data-stats { gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.metrics-section > p { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.metric-card .metric-label { color: var(--text-secondary); }
+
+.data-panel form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 18px; }
+.data-panel form > p { margin: 0; }
+.data-panel .button, .data-panel form > button { padding: 11px 20px; font-size: 13px; font-weight: 600; border-radius: 10px; }

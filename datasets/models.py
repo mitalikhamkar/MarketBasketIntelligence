@@ -7,6 +7,13 @@ class Dataset(models.Model):
     uploaded_at = models.DateTimeField(auto_now_add=True)
     total_rows = models.PositiveIntegerField()
     warnings = models.JSONField(default=list)
+    session_key = models.CharField(max_length=40, blank=True, default="", db_index=True)
+    content_hash = models.CharField(max_length=64, blank=True, default="")
+
+    def delete(self, *args, **kwargs):
+        from .workspace import remove_file
+        remove_file("tx", self)
+        return super().delete(*args, **kwargs)
 
     class Meta:
         ordering = ["-id"]

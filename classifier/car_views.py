@@ -3,6 +3,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from analytics.apriori import parse_percent
 
+import hashlib
+
+from datasets.workspace import mine as owned, store_file
+
 from .car import default_class, evaluate, items, mine, parse_customers, predict, split
 from .models import CustomerDataset
 
@@ -11,20 +15,29 @@ def classification(request):
     context = {"active_section": "classification", "page_title": "Associative Classification"}
     if request.method == "POST":
         if request.POST.get("delete", "").isdecimal():
-            get_object_or_404(CustomerDataset, pk=request.POST["delete"]).delete()
+            get_object_or_404(owned(CustomerDataset, request), pk=request.POST["delete"]).delete()
             return redirect("classifier:index")
         upload = request.FILES.get("file")
         try:
             if not upload:
                 raise ValueError("Choose a CSV file.")
-            data = parse_customers(upload)
+            raw = upload.read()
+            upload.seek(0)
+            digest = hashlib.sha256(raw).hexdigest()
+            duplicate = owned(CustomerDataset, request).filter(content_hash=digest).first()
+            data = None if duplicate else parse_customers(upload, request.POST.get("target", ""))
         except ValueError as error:
             context["error"] = str(error)
         else:
-            saved = CustomerDataset.objects.create(filename=upload.name[:255], **data)
+            if duplicate:  # the same file again: reuse it, add nothing
+                return redirect(f"{request.path}?dataset={duplicate.pk}")
+            saved = CustomerDataset.objects.create(
+                filename=upload.name[:255], session_key=request.session.session_key,
+                content_hash=digest, **data)
+            store_file("car", saved, raw)
             return redirect(f"{request.path}?dataset={saved.pk}")
 
-    datasets = CustomerDataset.objects.all()
+    datasets = owned(CustomerDataset, request)
     chosen = request.GET.get("dataset", "")
     dataset = get_object_or_404(datasets, pk=chosen) if chosen.isdecimal() else datasets.first()
     support = request.GET.get("support", "10")

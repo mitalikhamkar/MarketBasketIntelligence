@@ -7,6 +7,7 @@ from classifier.models import CustomerDataset
 from datasets.models import Dataset
 from datasets.services import build_baskets
 from datasets.views import selected_dataset
+from datasets.workspace import mine
 
 
 def dashboard(request):
@@ -15,7 +16,7 @@ def dashboard(request):
     baskets = build_baskets(dataset.items.values_list("transaction_id", "product")) if dataset else {}
     items = Counter(p for basket in baskets.values() for p in basket)
     sizes = Counter(len(basket) for basket in baskets.values())
-    customers = CustomerDataset.objects.all()
+    customers = mine(CustomerDataset, request)
     activity = [(d.uploaded_at, f"Uploaded transaction dataset {d.filename}") for d in datasets[:5]]
     activity += [(d.uploaded_at, f"Uploaded classification dataset {d.filename}") for d in customers[:5]]
 
@@ -23,7 +24,7 @@ def dashboard(request):
     for key, model, text in [("last_basket", Dataset, "Apriori analysis of"),
                              ("last_car", CustomerDataset, "Classification of")]:
         run = request.session.get(key)
-        source = model.objects.filter(pk=run["id"]).first() if run else None
+        source = mine(model, request).filter(pk=run["id"]).first() if run else None
         if source:  # a deleted dataset's results are never shown
             runs[key] = {**run, "filename": source.filename}
             activity.append((datetime.fromisoformat(run["at"]), f"{text} {source.filename}"))

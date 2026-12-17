@@ -15,6 +15,7 @@ from reportlab.platypus import LongTable, Paragraph, SimpleDocTemplate, TableSty
 from classifier.car import default_class, evaluate, items, mine, predict, split
 from classifier.models import CustomerDataset
 from datasets.models import Dataset
+from datasets.workspace import mine as owned
 from datasets.services import build_baskets
 
 from .apriori import association_rules, run_apriori
@@ -149,7 +150,7 @@ KINDS = {"basket": (Dataset, basket_sections, "tx", "Market Basket Analysis"),
 def reports(request):
     groups = []
     for kind, (model, _, prefix, title) in KINDS.items():
-        rows = [(d, request.session.get(f"{prefix}_{d.pk}")) for d in model.objects.all()]
+        rows = [(d, request.session.get(f"{prefix}_{d.pk}")) for d in owned(model, request)]
         groups.append((kind, title, rows))
     return render(request, "analytics/reports.html",
                   {"active_section": "reports", "page_title": "Reports", "groups": groups})
@@ -165,7 +166,7 @@ def download(request, kind, pk, part):
     if kind not in KINDS:
         raise Http404
     model, build, prefix, title = KINDS[kind]
-    dataset = get_object_or_404(model, pk=pk)
+    dataset = get_object_or_404(owned(model, request), pk=pk)
     settings = request.session.get(f"{prefix}_{dataset.pk}")
     if not settings:
         return HttpResponse("Run the analysis for this dataset first.", status=409)

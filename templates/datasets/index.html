@@ -19,6 +19,19 @@
     <p>Maximum 5 MB. Each upload is kept as a separate dataset.</p>
 </section>
 
+<section class="panel data-panel">
+    <h2>Real-World Test Datasets</h2>
+    <p>Real UCI records, prepared on your computer. The first download needs internet and can take a few minutes.</p>
+    {% for card in real_cards %}
+    <div class="panel notice">
+        <h2>{{ card.title }}</h2>
+        <p>{{ card.about }} Source: <a href="{{ card.page }}" target="_blank" rel="noopener">UCI Machine Learning Repository</a>.</p>
+        <p>{% if card.info %}{{ card.info.records }} records, {{ card.info.columns }} columns{% if card.info.invoices %}, {{ card.info.invoices }} invoices{% endif %}.{% else %}Record and column counts appear after the first preparation (reload this page).{% endif %}</p>
+        <a class="button button-primary" href="{% url 'datasets:real' card.kind %}">Download CSV</a>
+    </div>
+    {% endfor %}
+</section>
+
 {% if dataset %}
 <section class="panel data-panel">
     <h2>Uploaded datasets</h2>

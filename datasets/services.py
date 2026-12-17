@@ -41,9 +41,18 @@ def parse_csv(upload):
         raise DatasetError("The file is empty.")
 
     header = [name.strip().casefold() for name in rows[0][1]]
-    if header.count("transaction_id") != 1 or header.count("product") != 1:
-        raise DatasetError("The header must contain Transaction_ID and Product, once each.")
-    t_col, p_col = header.index("transaction_id"), header.index("product")
+    plain = [name.replace("_", "").replace(" ", "") for name in header]
+
+    def column(label, names):
+        found = [i for i, name in enumerate(plain) if name == names[0]]  # exact format wins
+        found = found or [i for i, name in enumerate(plain) if name in names]
+        if len(found) != 1:
+            raise DatasetError(f"Need exactly one {label} column. Accepted names: "
+                               f"{', '.join(names)}. Your columns: {', '.join(header)}.")
+        return found[0]
+
+    t_col = column("transaction ID", ["transactionid", "invoiceno", "invoice", "tid", "orderid"])
+    p_col = column("product", ["product", "description", "item", "productname", "itemname"])
 
     items, seen, spelling = [], set(), {}
     bad_shape, no_id, no_product, duplicates, merged = [], [], [], [], []

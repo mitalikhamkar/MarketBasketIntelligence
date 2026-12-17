@@ -12,7 +12,11 @@ from analytics.apriori import min_count, run_apriori
 TARGET = "PromotionResponse"
 
 
-def parse_customers(upload):
+LABEL_NAMES = ("y", "response", "subscribed", "converted", "purchased", "class", "label",
+               "target")
+
+
+def parse_customers(upload, target_name=""):
     if not upload.name.lower().endswith(".csv") or upload.size > 2 * 1024 * 1024:
         raise ValueError("Upload a .csv file of at most 2 MB.")
     try:
@@ -24,11 +28,17 @@ def parse_customers(upload):
         raise ValueError("The file has no data rows.")
     header = [h.strip() for h in rows[0]]
     low = [h.casefold() for h in header]
-    if TARGET.casefold() not in low:
-        raise ValueError(f"Missing target column {TARGET}.")
+    wanted = target_name.strip().casefold()
+    if not wanted:
+        found = [n for n in low if n in LABEL_NAMES]
+        wanted = TARGET.casefold() if TARGET.casefold() in low else (
+            found[0] if len(found) == 1 else "")
+    if wanted not in low:
+        raise ValueError(f"Missing target column. Type its name in the target box. "
+                         f"Your columns: {', '.join(header)}.")
     if "" in header or len(set(low)) != len(low):
         raise ValueError("Column names must be filled in and unique.")
-    target = low.index(TARGET.casefold())
+    target = low.index(wanted)
     ids = [i for i, h in enumerate(low) if h == "id" or h.endswith(("_id", "customerid"))]
     used = [i for i in range(len(header)) if i != target and i not in ids]
     if not used:

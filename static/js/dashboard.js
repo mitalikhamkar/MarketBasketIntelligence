@@ -166,8 +166,8 @@
     const chartDataElement = document.getElementById("dashboard-chart-data");
     if (chartDataElement && window.Chart) {
         const data = JSON.parse(chartDataElement.textContent);
-        const gridColor = "rgba(255,255,255,.055)";
-        const tickColor = "#777d8a";
+        const gridColor = "rgba(169,153,184,.1)";
+        const tickColor = "#A999B8";
         Chart.defaults.color = tickColor;
         Chart.defaults.font.family = '"DM Sans", sans-serif';
 
@@ -190,11 +190,11 @@
             plugins: {
                 legend: { display: false },
                 tooltip: {
-                    backgroundColor: "#20232d",
-                    borderColor: "rgba(255,255,255,.1)",
+                    backgroundColor: "#251A33",
+                    borderColor: "rgba(255,87,34,.25)",
                     borderWidth: 1,
                     titleColor: "#fff",
-                    bodyColor: "#c5c8d1",
+                    bodyColor: "#FBF7F0",
                     padding: 10,
                     displayColors: false,
                 },
@@ -234,8 +234,8 @@
                 datasets: [{
                     label: "Transactions",
                     data: data.transaction_distribution.values,
-                    backgroundColor: "rgba(139,92,246,.62)",
-                    hoverBackgroundColor: "#a988f3",
+                    backgroundColor: "rgba(255,87,34,.7)",
+                    hoverBackgroundColor: "#FF7A59",
                     borderRadius: 4,
                     maxBarThickness: 26,
                 }],
@@ -249,8 +249,8 @@
                 labels: data.frequent_items.labels,
                 datasets: [{
                     data: data.frequent_items.values,
-                    backgroundColor: ["#8b5cf6", "#d6b46a", "#728fe2", "#9d8bd0", "#64748b"],
-                    borderColor: "#141720",
+                    backgroundColor: ["#FF5722", "#F59E0B", "#FF7A59", "#FBBF24", "#8E729E"],
+                    borderColor: "#160F1F",
                     borderWidth: 3,
                     hoverOffset: 4,
                 }],
@@ -265,13 +265,13 @@
                 datasets: [{
                     label: "Confidence",
                     data: data.rule_confidence.values,
-                    borderColor: "#a58af0",
-                    backgroundColor: "rgba(139,92,246,.12)",
+                    borderColor: "#FF7A59",
+                    backgroundColor: "rgba(255,87,34,.12)",
                     fill: true,
                     tension: .36,
                     pointRadius: 3,
                     pointHoverRadius: 5,
-                    pointBackgroundColor: "#c0aaff",
+                    pointBackgroundColor: "#FFE099",
                 }],
             },
             data.rule_confidence.labels.length > 0,
@@ -283,7 +283,7 @@
                 datasets: [{
                     label: "Association rules",
                     data: data.support_confidence.points,
-                    backgroundColor: "rgba(214,180,106,.72)",
+                    backgroundColor: "rgba(245,158,11,.75)",
                     pointRadius: 5,
                     pointHoverRadius: 7,
                 }],
