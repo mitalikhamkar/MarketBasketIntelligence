@@ -13,7 +13,7 @@ from django.conf import settings
 from django.utils import timezone
 
 RETENTION = 24 * 60 * 60
-ROOT = settings.BASE_DIR / "workspace_files"
+ROOT = settings.DATA_DIR / "workspace_files"
 _last_cleanup = 0.0
 
 

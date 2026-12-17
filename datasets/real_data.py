@@ -11,7 +11,8 @@ from collections import Counter
 
 from django.conf import settings
 
-FOLDER = settings.BASE_DIR / "prepared_data"
+FOLDER = settings.DATA_DIR / "prepared_data"
+BUNDLED = settings.BASE_DIR / "prepared_data"  # files committed with the project, if any
 CATEGORIES = ["job", "marital", "education", "default", "housing", "loan",
               "contact", "month", "poutcome"]
 SOURCES = {
@@ -95,10 +96,16 @@ def bank_rows(csv_bytes, limit=5000):
     return CATEGORIES + ["PromotionResponse"], rows
 
 
+def where(kind):
+    for folder in (FOLDER, BUNDLED):
+        if (folder / f"{kind}.json").exists() and (folder / SOURCES[kind]["file"]).exists():
+            return folder
+    return None
+
+
 def info(kind):
-    path = FOLDER / f"{kind}.json"
-    ready = path.exists() and (FOLDER / SOURCES[kind]["file"]).exists()
-    return json.loads(path.read_text()) if ready else None
+    folder = where(kind)
+    return json.loads((folder / f"{kind}.json").read_text()) if folder else None
 
 
 def cards():
@@ -109,8 +116,8 @@ def prepare(kind):
     """Returns the prepared file's path, downloading only the first time."""
     source = SOURCES[kind]
     path = FOLDER / source["file"]
-    if info(kind):
-        return path
+    if where(kind):
+        return where(kind) / source["file"]
     try:
         with tempfile.TemporaryFile() as temp:
             with urllib.request.urlopen(source["zip"], timeout=60) as response:
@@ -128,7 +135,7 @@ def prepare(kind):
         raise DataError("Install openpyxl first: python -m pip install openpyxl")
     except (OSError, zipfile.BadZipFile, KeyError, ValueError, StopIteration) as error:
         raise DataError(f"Could not prepare the official data: {error}")
-    FOLDER.mkdir(exist_ok=True)
+    FOLDER.mkdir(parents=True, exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8") as file:
         csv.writer(file).writerows([head, *rows])
     meta = {"records": len(rows), "columns": len(head)}
